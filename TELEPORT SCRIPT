@@ -1,0 +1,140 @@
+-- Tạo GUI
+local ScreenGui = Instance.new("ScreenGui")
+local Frame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local TextBox = Instance.new("TextBox")
+local TeleportButton = Instance.new("TextButton")
+local RandomButton = Instance.new("TextButton")
+local UIGradient = Instance.new("UIGradient")
+local SuggestionFrame = Instance.new("Frame")
+
+ScreenGui.Parent = game.CoreGui
+
+-- Frame chính
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0, 300, 0, 300)
+Frame.Position = UDim2.new(0.5, -150, 0.5, -150)
+Frame.Active = true
+Frame.Draggable = true
+
+-- Gradient
+UIGradient.Parent = Frame
+UIGradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255,0,0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255,255,0))
+}
+
+-- Title
+Title.Parent = Frame
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundTransparency = 1
+Title.Text = "Script GAMEVUI 🐧☝"
+Title.TextScaled = true
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+
+-- TextBox
+TextBox.Parent = Frame
+TextBox.Size = UDim2.new(0.8, 0, 0, 40)
+TextBox.Position = UDim2.new(0.1, 0, 0.2, 0)
+TextBox.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+TextBox.PlaceholderText = "Nhập tên người chơi..."
+TextBox.TextScaled = true
+TextBox.TextColor3 = Color3.fromRGB(255,255,255)
+
+-- Suggestion Frame
+SuggestionFrame.Parent = Frame
+SuggestionFrame.Size = UDim2.new(0.8, 0, 0, 80)
+SuggestionFrame.Position = UDim2.new(0.1, 0, 0.38, 0)
+SuggestionFrame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+
+-- Nút Teleport
+TeleportButton.Parent = Frame
+TeleportButton.Size = UDim2.new(0.8, 0, 0, 35)
+TeleportButton.Position = UDim2.new(0.1, 0, 0.7, 0)
+TeleportButton.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+TeleportButton.Text = "Dịch Chuyển"
+TeleportButton.TextScaled = true
+
+-- Nút Random 🔥
+RandomButton.Parent = Frame
+RandomButton.Size = UDim2.new(0.8, 0, 0, 35)
+RandomButton.Position = UDim2.new(0.1, 0, 0.85, 0)
+RandomButton.BackgroundColor3 = Color3.fromRGB(255, 100, 0)
+RandomButton.Text = "🎲 Random Player"
+RandomButton.TextScaled = true
+
+-- Clear gợi ý
+local function clearSuggestions()
+	for _, v in pairs(SuggestionFrame:GetChildren()) do
+		if v:IsA("TextButton") then
+			v:Destroy()
+		end
+	end
+end
+
+-- Auto gợi ý
+TextBox:GetPropertyChangedSignal("Text"):Connect(function()
+	clearSuggestions()
+	
+	local text = string.lower(TextBox.Text)
+	if text == "" then return end
+	
+	local y = 0
+	
+	for _, player in pairs(game.Players:GetPlayers()) do
+		if string.find(string.lower(player.Name), text) then
+			
+			local btn = Instance.new("TextButton")
+			btn.Parent = SuggestionFrame
+			btn.Size = UDim2.new(1, 0, 0, 25)
+			btn.Position = UDim2.new(0, 0, 0, y)
+			btn.BackgroundColor3 = Color3.fromRGB(50,50,50)
+			btn.Text = player.Name
+			btn.TextColor3 = Color3.new(1,1,1)
+			
+			y = y + 25
+			
+			btn.MouseButton1Click:Connect(function()
+				TextBox.Text = player.Name
+				clearSuggestions()
+			end)
+		end
+	end
+end)
+
+-- Hàm teleport
+local function teleportTo(target)
+	local player = game.Players.LocalPlayer
+	if target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+		player.Character:MoveTo(target.Character.HumanoidRootPart.Position)
+	end
+end
+
+-- Teleport theo tên
+TeleportButton.MouseButton1Click:Connect(function()
+	local targetName = TextBox.Text
+	
+	for _, v in pairs(game.Players:GetPlayers()) do
+		if string.lower(v.Name) == string.lower(targetName) then
+			teleportTo(v)
+		end
+	end
+end)
+
+-- 🎲 Random Player
+RandomButton.MouseButton1Click:Connect(function()
+	local players = {}
+	local localPlayer = game.Players.LocalPlayer
+	
+	for _, v in pairs(game.Players:GetPlayers()) do
+		if v ~= localPlayer then
+			table.insert(players, v)
+		end
+	end
+	
+	if #players > 0 then
+		local randomPlayer = players[math.random(1, #players)]
+		TextBox.Text = randomPlayer.Name
+		teleportTo(randomPlayer)
+	end
+end)
